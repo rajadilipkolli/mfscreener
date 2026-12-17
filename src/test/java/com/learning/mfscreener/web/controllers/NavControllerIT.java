@@ -66,7 +66,7 @@ class NavControllerIT extends AbstractIntegrationTest {
                 .andExpect(header().string(HttpHeaders.CONTENT_TYPE, is(MediaType.APPLICATION_JSON_VALUE)))
                 .andExpect(jsonPath("$.schemeCode", is(119578L), Long.class))
                 .andExpect(jsonPath("$.payout", is("INF903J01MV8")))
-                .andExpect(jsonPath("$.schemeName", is("Sundaram Select Focus Direct Plan - Growth")))
+                .andExpect(jsonPath("$.schemeName", is("Sundaram Select Focus")))
                 .andExpect(jsonPath("$.nav", is("176.6091")))
                 .andExpect(jsonPath("$.date", is("2018-12-20")))
                 .andExpect(jsonPath("$.schemeType", is("Open Ended Schemes(Equity Scheme - Focused Fund)")));
