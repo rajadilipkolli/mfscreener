@@ -1,9 +1,12 @@
 package com.learning.mfscreener.repository;
 
 import com.learning.mfscreener.entities.UserCASDetailsEntity;
+import com.learning.mfscreener.entities.UserFolioDetailsEntity;
+import com.learning.mfscreener.entities.UserSchemeDetailsEntity;
 import com.learning.mfscreener.models.projection.PortfolioDetailsProjection;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
@@ -11,7 +14,40 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface UserCASDetailsEntityRepository extends JpaRepository<UserCASDetailsEntity, Long> {
+public interface UserCASDetailsEntityRepository
+        extends JpaRepository<UserCASDetailsEntity, Long>, CustomUserCASDetailsEntityRepository {
+
+    @Query(
+            """
+            select cas.id from UserCASDetailsEntity cas
+            where cas.investorInfoEntity.email = :email and cas.investorInfoEntity.name = :name
+            """)
+    Optional<Long> findIdByInvestorEmailAndName(@Param("email") String email, @Param("name") String name);
+
+    @Query(
+            """
+            select cas from UserCASDetailsEntity cas
+            left join fetch cas.investorInfoEntity
+            left join fetch cas.folioEntities
+            where cas.id = :id
+            """)
+    Optional<UserCASDetailsEntity> findWithFoliosById(@Param("id") Long id);
+
+    @Query(
+            """
+            select folio from UserFolioDetailsEntity folio
+            left join fetch folio.schemeEntities
+            where folio.userCasDetailsEntity.id = :id
+            """)
+    List<UserFolioDetailsEntity> fetchFolioSchemesByCasId(@Param("id") Long id);
+
+    @Query(
+            """
+            select scheme from UserSchemeDetailsEntity scheme
+            left join fetch scheme.transactionEntities
+            where scheme.userFolioDetailsEntity.userCasDetailsEntity.id = :id
+            """)
+    List<UserSchemeDetailsEntity> fetchSchemeTransactionsByCasId(@Param("id") Long id);
 
     @NativeQuery(
             """
@@ -57,11 +93,4 @@ public interface UserCASDetailsEntityRepository extends JpaRepository<UserCASDet
                     """)
     List<PortfolioDetailsProjection> getPortfolioDetails(
             @Param("pan") String panNumber, @Param("asOfDate") LocalDate asOfDate);
-
-    @Query(
-            """
-              select u from UserCASDetailsEntity u left join fetch u.folioEntities join fetch u.investorInfoEntity as i
-              where i.email = :email and i.name = :name
-              """)
-    UserCASDetailsEntity findByInvestorEmailAndName(@Param("email") String email, @Param("name") String name);
 }
