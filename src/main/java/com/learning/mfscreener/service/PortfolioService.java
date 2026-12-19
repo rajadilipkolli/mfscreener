@@ -12,7 +12,6 @@ import com.learning.mfscreener.entities.UserSchemeDetailsEntity;
 import com.learning.mfscreener.entities.UserTransactionDetailsEntity;
 import com.learning.mfscreener.mapper.CasDetailsMapper;
 import com.learning.mfscreener.models.PortfolioDetailsDTO;
-import com.learning.mfscreener.models.entityviews.UserCASDetailsEntityView;
 import com.learning.mfscreener.models.portfolio.CasDTO;
 import com.learning.mfscreener.models.portfolio.UserFolioDTO;
 import com.learning.mfscreener.models.portfolio.UserSchemeDTO;
@@ -140,21 +139,18 @@ public class PortfolioService {
             return null;
         }
 
-        UserCASDetailsEntityView userCASDetailsEntityView =
-                userCASDetailsService.findByInvestorEmailAndName(email, name);
-        return processFoliosAndTransactions(
-                casDTO, userCASDetailsEntityView, userTransactionCount, userTransactionDetailsEntityList);
+        Long casId = userCASDetailsService.findIdByInvestorEmailAndName(email, name);
+        return processFoliosAndTransactions(casDTO, casId, userTransactionCount, userTransactionDetailsEntityList);
     }
 
     UploadResponseHolder processFoliosAndTransactions(
             CasDTO casDTO,
-            UserCASDetailsEntityView userCASDetailsEntityView,
+            Long casId,
             long userTransactionDTOListCount,
             List<UserTransactionDetailsEntity> userTransactionDetailsEntityList) {
         AtomicInteger folioCounter = new AtomicInteger();
         AtomicInteger transactionsCounter = new AtomicInteger();
-        UserCASDetailsEntity userCASDetailsEntity =
-                userCASDetailsService.findEntityById(userCASDetailsEntityView.getId());
+        UserCASDetailsEntity userCASDetailsEntity = userCASDetailsService.findEntityById(casId);
 
         processNewFolios(casDTO.folios(), userCASDetailsEntity, folioCounter, transactionsCounter);
         updateSchemesAndTransactions(

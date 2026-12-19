@@ -7,7 +7,7 @@ import com.learning.mfscreener.models.projection.PortfolioDetailsProjection;
 import com.learning.mfscreener.repository.UserCASDetailsEntityRepository;
 import java.time.LocalDate;
 import java.util.List;
-import org.hibernate.Hibernate;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,12 +32,18 @@ public class UserCASDetailsService {
         return userCASDetailsEntityRepository.findByInvestorEmailAndName(email, name);
     }
 
+    public Long findIdByInvestorEmailAndName(String email, String name) {
+        return userCASDetailsEntityRepository
+                .findIdByInvestorEmailAndName(email, name)
+                .orElseThrow(() -> new EmptyResultDataAccessException(1));
+    }
+
     public UserCASDetailsEntity findEntityById(Long id) {
         UserCASDetailsEntity entity =
-                userCASDetailsEntityRepository.findById(id).orElseThrow();
-        // The upload mutates this graph after the read transaction ends.
-        entity.getFolioEntities().forEach(folio -> folio.getSchemeEntities()
-                .forEach(scheme -> Hibernate.initialize(scheme.getTransactionEntities())));
+                userCASDetailsEntityRepository.findWithFoliosById(id).orElseThrow();
+        // Fetch each list separately into the same persistence context before the upload mutates the detached graph.
+        userCASDetailsEntityRepository.fetchFolioSchemesByCasId(id);
+        userCASDetailsEntityRepository.fetchSchemeTransactionsByCasId(id);
         return entity;
     }
 
