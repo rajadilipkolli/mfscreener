@@ -14,7 +14,6 @@ import com.learning.mfscreener.entities.UserSchemeDetailsEntity;
 import com.learning.mfscreener.entities.UserTransactionDetailsEntity;
 import com.learning.mfscreener.mapper.CasDetailsMapper;
 import com.learning.mfscreener.models.entityviews.UserCASDetailsEntityView;
-import com.learning.mfscreener.models.entityviews.UserFolioDetailsEntityView;
 import com.learning.mfscreener.models.portfolio.CasDTO;
 import com.learning.mfscreener.models.portfolio.InvestorInfoDTO;
 import com.learning.mfscreener.models.portfolio.UserFolioDTO;
@@ -181,14 +180,7 @@ class PortfolioServiceDeltaTest {
     private void stubExistingCas(UserCASDetailsEntity cas) {
         UserCASDetailsEntityView view = mock(UserCASDetailsEntityView.class);
         when(view.getId()).thenReturn(cas.getId());
-        List<UserFolioDetailsEntityView> folioViews = cas.getFolioEntities().stream()
-                .map(folio -> {
-                    UserFolioDetailsEntityView folioView = mock(UserFolioDetailsEntityView.class);
-                    when(folioView.getFolio()).thenReturn(folio.getFolio());
-                    return folioView;
-                })
-                .toList();
-        when(view.getFolioEntities()).thenReturn(folioViews);
+        // Leave the snapshot empty so the import must use the loaded graph to recognize existing folios.
         when(casDetails.findByInvestorEmailAndName(EMAIL, NAME)).thenReturn(view);
         when(casDetails.findEntityById(cas.getId())).thenReturn(cas);
     }

@@ -156,8 +156,7 @@ public class PortfolioService {
         UserCASDetailsEntity userCASDetailsEntity =
                 userCASDetailsService.findEntityById(userCASDetailsEntityView.getId());
 
-        processNewFolios(
-                casDTO.folios(), userCASDetailsEntityView, userCASDetailsEntity, folioCounter, transactionsCounter);
+        processNewFolios(casDTO.folios(), userCASDetailsEntity, folioCounter, transactionsCounter);
         updateSchemesAndTransactions(
                 casDTO,
                 userCASDetailsEntity,
@@ -295,13 +294,12 @@ public class PortfolioService {
 
     void processNewFolios(
             List<UserFolioDTO> userFolioDTOList,
-            UserCASDetailsEntityView userCASDetailsEntityView,
             UserCASDetailsEntity userCASDetailsEntity,
             AtomicInteger folioCounter,
             AtomicInteger transactionsCounter) {
         // Logic to process new folios
-        List<String> existingFolioNumbers = userCASDetailsEntityView.getFolioEntities().stream()
-                .map(folio -> folio.getFolio())
+        List<String> existingFolioNumbers = userCASDetailsEntity.getFolioEntities().stream()
+                .map(UserFolioDetailsEntity::getFolio)
                 .toList();
 
         userFolioDTOList.forEach(userFolioDTO -> {
