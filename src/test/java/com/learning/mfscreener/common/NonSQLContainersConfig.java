@@ -21,7 +21,7 @@ public class NonSQLContainersConfig {
     @ServiceConnection(name = "redis")
     @RestartScope
     RedisContainer redisContainer() {
-        return new RedisContainer(RedisContainer.DEFAULT_IMAGE_NAME.withTag("8.12.0-alpine"));
+        return new RedisContainer(RedisContainer.DEFAULT_IMAGE_NAME.withTag("8.12.2-alpine"));
     }
 
     /**
@@ -33,7 +33,7 @@ public class NonSQLContainersConfig {
     @ServiceConnection
     @RestartScope
     LgtmStackContainer lgtmContainer() {
-        return new LgtmStackContainer(DockerImageName.parse("grafana/otel-lgtm:0.33.1"))
+        return new LgtmStackContainer(DockerImageName.parse("grafana/otel-lgtm:0.43.0"))
                 .withStartupTimeout(Duration.ofMinutes(2));
     }
 }
