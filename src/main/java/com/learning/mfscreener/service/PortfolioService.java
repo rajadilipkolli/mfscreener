@@ -20,7 +20,6 @@ import com.learning.mfscreener.models.response.PortfolioResponse;
 import com.learning.mfscreener.models.response.ProcessCasResponse;
 import com.learning.mfscreener.models.response.UploadResponseHolder;
 import com.learning.mfscreener.utils.LocalDateUtility;
-import com.learning.mfscreener.utils.UserCasEntityGraphBuilder;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -140,21 +139,18 @@ public class PortfolioService {
             return null;
         }
 
-        UserCASDetailsEntity userCASDetailsEntity = UserCasEntityGraphBuilder.rebuild(
-                userCASDetailsService.findByInvestorEmailAndName(email, name),
-                userSchemeDetailsService.getSchemesByEmailAndName(email, name),
-                userTransactionDetailsEntityList);
-        return processFoliosAndTransactions(
-                casDTO, userCASDetailsEntity, userTransactionCount, userTransactionDetailsEntityList);
+        Long casId = userCASDetailsService.findIdByInvestorEmailAndName(email, name);
+        return processFoliosAndTransactions(casDTO, casId, userTransactionCount, userTransactionDetailsEntityList);
     }
 
     UploadResponseHolder processFoliosAndTransactions(
             CasDTO casDTO,
-            UserCASDetailsEntity userCASDetailsEntity,
+            Long casId,
             long userTransactionDTOListCount,
             List<UserTransactionDetailsEntity> userTransactionDetailsEntityList) {
         AtomicInteger folioCounter = new AtomicInteger();
         AtomicInteger transactionsCounter = new AtomicInteger();
+        UserCASDetailsEntity userCASDetailsEntity = userCASDetailsService.findEntityById(casId);
 
         processNewFolios(casDTO.folios(), userCASDetailsEntity, folioCounter, transactionsCounter);
         updateSchemesAndTransactions(
