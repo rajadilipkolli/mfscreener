@@ -235,7 +235,7 @@ class PortfolioControllerIT extends AbstractIntegrationTest {
     void getPortfolio() throws Exception {
         this.mockMvc
                 .perform(get("/api/portfolio/{pan}", "ABCDE1234F")
-                        .param("asOfDate", LocalDate.now().minusDays(2).toString())
+                        .param("asOfDate", LocalDate.now().minusDays(1).toString())
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(header().string(HttpHeaders.CONTENT_TYPE, is(MediaType.APPLICATION_JSON_VALUE)))
